@@ -210,6 +210,18 @@ The iPhone walkthrough (macOS with Xcode, after building `bin/opentodo`): for ea
 scripts/ios-walkthrough.sh dist/ios-walkthrough
 ```
 
+## `dev-container.sh`
+
+A throwaway instance running this checkout in Podman: the Go API and Vite with hot reload inside a container, seeded with a small sample account (`dev@example.com` / `dev-password`) and printed with the URL to open. Nothing persists — the data lives in the container, so every `up` starts from the sample account and `down` throws it away. The checkout is mounted read-only, so edits are live (Vite hot-reloads, `go run` rebuilds the API on restart). Needs Podman; the first start builds a Go and Node image and runs `npm ci`, then reuses both from named cache volumes. `LARGE=1` seeds the 10,000-task `perfseed` account instead, `PORT` moves the web app's port.
+
+```bash
+scripts/dev-container.sh            # up: build, seed, start, print http://localhost:5173
+scripts/dev-container.sh logs       # the API and Vite output
+scripts/dev-container.sh shell      # a shell at /work (the checkout)
+scripts/dev-container.sh down       # stop and remove it, with its data
+scripts/dev-container.sh clean      # also remove the image and the caches
+```
+
 ## `release/play-upload.mjs`
 
 Puts the AAB of a final release on Google Play's internal testing track with the version's CHANGELOG notes (cut to 500 characters), through the Play Developer API with the service account in `PLAY_SERVICE_ACCOUNT_JSON`. The CI job `play` runs it after the release; release candidates upload nothing and missing secrets give a warning. Tests against a fake Play API: `node --test scripts/release/play-upload.test.mjs` (in `make repo-check`).
